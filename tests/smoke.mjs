@@ -44,6 +44,8 @@ try {
       await page.locator('.social').first().hover();
       await page.locator('.social-card .sc-stats').filter({ hasText: '12 Repositories' }).waitFor({ state: 'visible' });
       await page.mouse.move(0, 0);
+      // Contact buttons and socials get the liquid ink too.
+      assert.equal(await page.locator('.hero .liquid').count(), 4, `${name}: contact buttons are missing the liquid effect`);
     }
 
     // The banner clock ticks.
@@ -99,6 +101,11 @@ try {
     // A skills tile opens its group in a panel; Escape closes it.
     await page.locator('.bento-tile', { hasText: 'Databases' }).click();
     await page.getByRole('dialog', { name: 'Databases' }).getByText('PostgreSQL').waitFor();
+    // Liquid ink: hovering a skill chip fills it from the pointer.
+    if (name === 'desktop') {
+      await page.locator('.bento-panel .skills li', { hasText: 'PostgreSQL' }).hover();
+      await page.waitForFunction(() => getComputedStyle([...document.querySelectorAll('.bento-panel .skills li')].find(l => l.textContent === 'PostgreSQL'), '::after').scale === '1');
+    }
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => !document.querySelector('.bento-panel').open);
 

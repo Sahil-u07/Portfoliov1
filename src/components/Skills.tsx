@@ -63,7 +63,7 @@ export default function Skills() {
             <button type="button" className="bento-close" onClick={hide} aria-label="Close"><Icon name="x" /></button>
           </div>
           <ul className="skills">
-            {skills[open].map(s => <li key={s}><TechIcon name={s} />{s}</li>)}
+            {skills[open].map(s => <li key={s} className="liquid"><TechIcon name={s} />{s}</li>)}
           </ul>
         </>}
       </dialog>

@@ -125,12 +125,12 @@ export default function Hero() {
           </span>
           <span className="cast" aria-hidden="true" />
         </span>
-        <a className="chip" href={`mailto:${profile.email}`}><Icon name="mail" /> Send an email</a>
+        <a className="chip liquid" href={`mailto:${profile.email}`}><Icon name="mail" /> Send an email</a>
       </div>
       <h2 className="socials-title">Here are my <b>socials</b></h2>
       <ul className="socials">
         {socials.map(s => (
-          <li key={s.label} className="social"><a className="chip" href={s.href} target={s.icon === 'mail' ? undefined : '_blank'} rel="noopener"><Icon name={s.icon} /> {s.label}</a>{s.icon !== 'mail' && <SocialCard icon={s.icon} />}</li>
+          <li key={s.label} className="social"><a className="chip liquid" href={s.href} target={s.icon === 'mail' ? undefined : '_blank'} rel="noopener"><Icon name={s.icon} /> {s.label}</a>{s.icon !== 'mail' && <SocialCard icon={s.icon} />}</li>
         ))}
       </ul>
     </header>
