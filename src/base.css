@@ -113,6 +113,32 @@ kbd { font-family: var(--mono); }
 :root[data-theme="light"] .chip.solid { background-color: var(--btn-bg); border-color: rgb(0 0 0 / 0.1); color: #fafafa;
   background-image: radial-gradient(65.62% 65.62% at 50% 100%, rgb(0 0 0 / 0.32), transparent), linear-gradient(rgb(255 255 255 / 0.12), transparent); }
 
+/* Liquid button: a wobbly white ink blob (difference-blended, so it inverts whatever is under it in either
+   theme) grows from the pointer, follows it and drains out where it leaves. liquid.ts feeds --x/--y. */
+.liquid { position: relative; overflow: hidden; isolation: isolate;
+  transition: background-color var(--fast), border-color var(--fast), color 300ms, scale 150ms, translate 150ms ease-out, box-shadow 150ms; }
+.liquid::before, .liquid::after { content: ""; position: absolute; translate: -50% -50%; aspect-ratio: 1; border-radius: 50%; pointer-events: none;
+  mix-blend-mode: difference; filter: url(#liquid); }
+.liquid::after { left: var(--x, 50%); top: var(--y, 50%); width: 260%; background: #fff; scale: 0;
+  animation: slosh 4s linear infinite paused; transition: scale 320ms cubic-bezier(0.4, 0, 0.2, 1); }
+.liquid:focus-visible::after { scale: 1; }
+@media (hover: hover) {
+  .liquid:hover { translate: 0 -2px; box-shadow: 0 12px 28px -14px rgb(0 0 0 / 0.38); }
+  .liquid:hover::after { scale: 1; animation-play-state: running; transition: scale 650ms cubic-bezier(0.22, 1, 0.36, 1); }
+}
+.liquid:active { scale: 0.96; translate: 0 0; transition-duration: 75ms; }
+/* Press: a ring bursts out, recoils, then spreads and fades */
+.liquid::before { height: 116%; border: 2px solid #fff; opacity: 0; left: var(--rx, 50%); top: var(--ry, 50%); }
+.liquid.ripple::before { animation: ripple 680ms both; }
+@keyframes slosh { to { rotate: 1turn; } }
+@keyframes ripple {
+  0% { scale: 0; opacity: 0.95; animation-timing-function: cubic-bezier(0.2, 0.8, 0.4, 1); }
+  39% { scale: 1; opacity: 0.85; animation-timing-function: ease-in-out; }
+  58% { scale: 0.86; opacity: 0.88; animation-timing-function: ease-out; }
+  100% { scale: 4; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .liquid::before, .liquid::after { filter: none; } }
+
 /* Sections fade up as they come into view: a native scroll-driven animation, static where unsupported */
 @supports (animation-timeline: view()) {
   main > .section { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 30%; }
