@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { profile, sections } from '../data';
 import NightBanner from './NightBanner';
 import CommandMenu from './CommandMenu';
@@ -20,14 +21,19 @@ export function Clock() {
   return <time className="clock" dateTime={now.toISOString()}><span>{h}</span>{colon}<span>{m}</span>{colon}<span>{sec}</span></time>;
 }
 
-/** Flips the theme and remembers it. The new theme is revealed by the CSS view transition where supported. */
+/** Flips the theme and remembers it. Where supported, the new theme grows in a circle from the button. */
 export function ThemeButton() {
   const [dark, setDark] = useState(() => document.documentElement.dataset.theme !== 'light');
-  const flip = () => {
-    const next = dark ? 'light' : 'dark';
-    const apply = () => { document.documentElement.dataset.theme = next; setDark(!dark); };
+  const flip = (e: React.MouseEvent) => {
+    const next = dark ? 'light' : 'dark', root = document.documentElement;
+    // flushSync so the icon swap lands in the same frame the transition captures
+    const apply = () => flushSync(() => { root.dataset.theme = next; setDark(!dark); });
     try { localStorage.setItem('theme', next); } catch { /* private mode: the choice just isn't remembered */ }
-    if (document.startViewTransition && !prefersReducedMotion()) document.startViewTransition(apply); else apply();
+    if (!document.startViewTransition || prefersReducedMotion()) return apply();
+    root.style.setProperty('--vt-x', `${e.clientX}px`);
+    root.style.setProperty('--vt-y', `${e.clientY}px`);
+    root.classList.add('theme-vt');
+    document.startViewTransition(apply).finished.finally(() => root.classList.remove('theme-vt'));
   };
   return (
     <button className="theme-btn" type="button" onClick={flip} aria-label="Toggle theme" aria-pressed={dark}>

@@ -1,5 +1,5 @@
 /* Banner: a live blood moon with a flock of bats, drawn on a canvas (see NightBanner), clock in the corner */
-.banner { position: relative; height: 22vh; min-height: 150px; margin: 0 calc(-1 * var(--gutter)); overflow: hidden; box-shadow: 0 4px 12px rgb(2 6 23 / 0.1);
+.banner { view-transition-name: banner; position: relative; height: 22vh; min-height: 150px; margin: 0 calc(-1 * var(--gutter)); overflow: hidden; box-shadow: 0 4px 12px rgb(2 6 23 / 0.1);
   background: linear-gradient(#2a0000, #a80000 55%, #ff2410); }
 .night { position: absolute; inset: 0; width: 100%; height: 100%; }
 .banner::before, .banner::after { content: ""; position: absolute; top: 0; bottom: 0; width: 32px; z-index: 3; pointer-events: none; }
