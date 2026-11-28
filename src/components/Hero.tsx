@@ -20,7 +20,7 @@ export function Clock() {
   return <time className="clock" dateTime={now.toISOString()}><span>{h}</span>{colon}<span>{m}</span>{colon}<span>{sec}</span></time>;
 }
 
-/** Flips the theme and remembers it. The new theme is revealed by the CSS view transition where supported. */
+/** Flips the theme and remembers it. The page crossfades to the new theme via the CSS view transition where supported. */
 export function ThemeButton() {
   const [dark, setDark] = useState(() => document.documentElement.dataset.theme !== 'light');
   const flip = () => {
