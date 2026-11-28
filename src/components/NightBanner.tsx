@@ -119,7 +119,7 @@ export default function NightBanner() {
 
     const frame = (t: number) => {
       const dt = Math.min(2.5, (t - (last || t)) / 16.7); last = t;
-      sway += ((mx > -999 ? mx / W - 0.5 : 0) - sway) * 0.03;
+      sway += ((mx > -999 ? mx / W - 0.5 : 0) - sway) * (1 - 0.97 ** dt);
 
       // Sky
       const sky = g.createLinearGradient(0, 0, 0, H);
@@ -137,7 +137,8 @@ export default function NightBanner() {
       const off = -((t / 45) % W) - sway * 30;
       g.drawImage(clouds, off, 0); g.drawImage(clouds, off + W * 2, 0);
 
-      // Bats: steer toward the flock, keep apart, wander, flee the mouse
+      // Bats: steer toward the flock, keep apart, wander, flee the mouse (forces scale with dt so the flock
+      // moves the same at 60Hz and 144Hz)
       g.fillStyle = '#050000';
       bats.forEach(b => {
         if (!still) {
@@ -146,18 +147,18 @@ export default function NightBanner() {
             if (o === b) continue;
             const dx = o.x - b.x, dy = o.y - b.y, d2 = dx * dx + dy * dy;
             if (d2 < 3600) { cxm += o.x; cym += o.y; ax += o.vx; ay += o.vy; n++; }
-            if (d2 < 220) { b.vx -= dx * 0.004; b.vy -= dy * 0.004; }
+            if (d2 < 220) { b.vx -= dx * 0.004 * dt; b.vy -= dy * 0.004 * dt; }
           }
-          if (n) { b.vx += ((cxm / n - b.x) * 0.0006 + (ax / n - b.vx) * 0.02); b.vy += ((cym / n - b.y) * 0.0006 + (ay / n - b.vy) * 0.02); }
+          if (n) { b.vx += ((cxm / n - b.x) * 0.0006 + (ax / n - b.vx) * 0.02) * dt; b.vy += ((cym / n - b.y) * 0.0006 + (ay / n - b.vy) * 0.02) * dt; }
           const fx = b.x - mx, fy = b.y - my, fd = Math.hypot(fx, fy);
-          if (fd < 90) { b.vx += (fx / fd) * 0.35; b.vy += (fy / fd) * 0.35; }
-          b.vx += 0.012 + Math.sin(t / 900 + b.phase) * 0.01; // drift right, with a little wander
-          b.vy += Math.cos(t / 700 + b.phase * 2) * 0.012 + (H * 0.35 - b.y) * 0.0004;
+          if (fd < 90) { b.vx += (fx / fd) * 0.35 * dt; b.vy += (fy / fd) * 0.35 * dt; }
+          b.vx += (0.012 + Math.sin(t / 900 + b.phase) * 0.01) * dt; // drift right, with a little wander
+          b.vy += (Math.cos(t / 700 + b.phase * 2) * 0.012 + (H * 0.35 - b.y) * 0.0004) * dt;
           const sp = Math.hypot(b.vx, b.vy), max = 2.4 * b.z;
           if (sp > max) { b.vx *= max / sp; b.vy *= max / sp; }
           b.x += b.vx * dt; b.y += b.vy * dt;
           if (b.x > W + 20) b.x = -20; if (b.x < -20) b.x = W + 20;
-          if (b.y < -10) b.vy += 0.3; if (b.y > H * 0.78) b.vy -= 0.3;
+          if (b.y < -10) b.vy += 0.3 * dt; if (b.y > H * 0.78) b.vy -= 0.3 * dt;
           b.phase += (0.28 + b.z * 0.1) * dt;
         }
         drawBat(g, b.x, b.y, b.z * 0.9, Math.sin(b.phase), Math.atan2(b.vy, Math.abs(b.vx) + 1) * 0.5);
@@ -166,7 +167,7 @@ export default function NightBanner() {
       // Embers drifting up from the street
       g.save(); g.globalCompositeOperation = 'lighter';
       embers.forEach(e => {
-        if (!still) { e.y -= e.v * dt; e.x += Math.sin(t / 600 + e.size * 9) * 0.3; e.life -= 0.003 * dt; }
+        if (!still) { e.y -= e.v * dt; e.x += Math.sin(t / 600 + e.size * 9) * 0.3 * dt; e.life -= 0.003 * dt; }
         if (e.y < 0 || e.life <= 0) { e.y = H + 4; e.x = r() * W; e.life = 1; }
         g.fillStyle = `rgba(255,${120 + e.size * 40 | 0},60,${Math.min(1, e.life) * 0.8})`;
         g.beginPath(); g.arc(e.x, e.y, e.size, 0, Math.PI * 2); g.fill();
