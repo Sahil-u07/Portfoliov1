@@ -101,6 +101,11 @@ try {
     // A skills tile opens its group in a panel; Escape closes it.
     await page.locator('.bento-tile', { hasText: 'Databases' }).click();
     await page.getByRole('dialog', { name: 'Databases' }).getByText('PostgreSQL').waitFor();
+    // Liquid ink: hovering a skill chip fills it from the pointer.
+    if (name === 'desktop') {
+      await page.locator('.bento-panel .skills li', { hasText: 'PostgreSQL' }).hover();
+      await page.waitForFunction(() => getComputedStyle([...document.querySelectorAll('.bento-panel .skills li')].find(l => l.textContent === 'PostgreSQL'), '::after').scale === '1');
+    }
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => !document.querySelector('.bento-panel').open);
 
