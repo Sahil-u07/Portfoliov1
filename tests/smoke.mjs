@@ -44,6 +44,8 @@ try {
       await page.locator('.social').first().hover();
       await page.locator('.social-card .sc-stats').filter({ hasText: '12 Repositories' }).waitFor({ state: 'visible' });
       await page.mouse.move(0, 0);
+      // Contact buttons and socials get the liquid ink too.
+      assert.equal(await page.locator('.hero .liquid').count(), 4, `${name}: contact buttons are missing the liquid effect`);
     }
 
     // The banner clock ticks.
