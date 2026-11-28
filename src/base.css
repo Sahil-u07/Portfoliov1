@@ -119,10 +119,16 @@ kbd { font-family: var(--mono); }
 }
 @keyframes rise { from { opacity: 0; translate: 0 16px; } }
 
-/* Theme switch: the new theme grows out of the middle of the screen through a triangle */
+/* Theme switch: the new theme grows out of the middle of the screen through a triangle.
+   clip-path (unlike mask-size) can animate off the main thread, and colour transitions are paused
+   during the switch so the new theme appears in its final colours instead of fading through grey. */
+:root:active-view-transition * { transition: none !important; }
 ::view-transition-old(root) { animation: none; }
-::view-transition-new(root) { animation: 0.7s both theme-in; mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><path d='m20 0 20 35H0z'/></svg>") 50% / 0 no-repeat; }
-@keyframes theme-in { to { mask-size: 300vmax; } }
+::view-transition-new(root) { animation: 0.8s cubic-bezier(0.65, 0, 0.35, 1) both theme-in; }
+@keyframes theme-in {
+  from { clip-path: polygon(50% 50%, 50% 50%, 50% 50%); }
+  to { clip-path: polygon(50% calc(50% - 150vmax), calc(50% + 150vmax) calc(50% + 112.5vmax), calc(50% - 150vmax) calc(50% + 112.5vmax)); }
+}
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
