@@ -248,10 +248,14 @@ html:has(.bento-panel[open]) { overflow: hidden; }
 
 /* Faint dot grid under the quote that fades out downwards; brighter dots follow the mouse */
 .floor { height: 300px; margin: 16px calc(-1 * var(--gutter)) 0; }
-.floor::after, .floor > b { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle, currentColor 1px, transparent 1px) center / 16px 16px; }
-.floor::after { color: #71717a; opacity: 0.1; mask-image: linear-gradient(black, transparent); }
+.floor::after, .floor > b { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.floor::after { color: #71717a; opacity: 0.1; background: radial-gradient(circle, currentColor 1px, transparent 1px) center / 16px 16px; mask-image: linear-gradient(black, transparent); }
 :root[data-theme="light"] .floor::after { color: #a1a1aa; opacity: 0.2; }
-.floor > b { color: #a1a1aa; opacity: 0; transition: opacity 700ms ease-in-out; mask-image: radial-gradient(250px circle at var(--x, -1000px) var(--y, -1000px), black, transparent); }
+/* The bright dots are a still dot-shaped mask over a soft light that only moves (translate), so following
+   the mouse is a compositor move instead of repainting the whole floor every frame. */
+.floor > b { color: #a1a1aa; opacity: 0; transition: opacity 700ms ease-in-out; overflow: hidden; mask: radial-gradient(circle, black 1px, transparent 1px) center / 16px 16px; }
+.floor > b::before { content: ""; position: absolute; left: -250px; top: -250px; width: 500px; height: 500px; background: radial-gradient(closest-side, currentColor, transparent);
+  translate: var(--x, -1000px) var(--y, -1000px); will-change: translate; }
 :root[data-theme="light"] .floor > b { color: #71717a; }
 .floor:hover > b { opacity: 0.25; }
 
