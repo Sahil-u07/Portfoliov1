@@ -96,6 +96,12 @@ try {
     assert.equal(await row.getAttribute('aria-expanded'), 'true');
     await page.locator('.fold.open .points li').first().waitFor({ state: 'visible' });
 
+    // A skills tile opens its group in a panel; Escape closes it.
+    await page.locator('.bento-tile', { hasText: 'Databases' }).click();
+    await page.getByRole('dialog', { name: 'Databases' }).getByText('PostgreSQL').waitFor();
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('.bento-panel').open);
+
     // The theme toggle flips and remembers the theme.
     await page.getByRole('button', { name: 'Toggle theme' }).click();
     await page.waitForFunction(() => document.documentElement.dataset.theme === 'light' && localStorage.getItem('theme') === 'light');
