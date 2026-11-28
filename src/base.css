@@ -119,16 +119,15 @@ kbd { font-family: var(--mono); }
 }
 @keyframes rise { from { opacity: 0; translate: 0 16px; } }
 
-/* Theme switch: the new theme grows out of the middle of the screen through a triangle.
-   clip-path (unlike mask-size) can animate off the main thread, and colour transitions are paused
-   during the switch so the new theme appears in its final colours instead of fading through grey. */
+/* Theme switch: a soft crossfade of the whole page. Colour transitions pause so nothing fades twice,
+   and the banner (same in both themes) is its own live layer so it never freezes in a snapshot. */
 :root:active-view-transition * { transition: none !important; }
+.banner { view-transition-name: banner; }
 ::view-transition-old(root) { animation: none; }
-::view-transition-new(root) { animation: 0.8s cubic-bezier(0.65, 0, 0.35, 1) both theme-in; }
-@keyframes theme-in {
-  from { clip-path: polygon(50% 50%, 50% 50%, 50% 50%); }
-  to { clip-path: polygon(50% calc(50% - 150vmax), calc(50% + 150vmax) calc(50% + 112.5vmax), calc(50% - 150vmax) calc(50% + 112.5vmax)); }
-}
+::view-transition-new(root) { animation: 0.45s cubic-bezier(0.4, 0, 0.2, 1) both theme-in; mix-blend-mode: normal; }
+@keyframes theme-in { from { opacity: 0; } }
+::view-transition-old(banner) { display: none; }
+::view-transition-new(banner) { animation: none; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
